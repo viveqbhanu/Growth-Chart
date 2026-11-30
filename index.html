@@ -1,0 +1,1688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Baby Nia &amp; Baby Noa — Pediatric Growth &amp; Milestone Dashboard</title>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN (Zero Build Steps for GitHub Pages) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            nia: {
+              50: '#fff1f2',
+              100: '#ffe4e6',
+              200: '#fecdd3',
+              500: '#f43f5e',
+              600: '#e11d48',
+              700: '#be123c',
+            },
+            noa: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              200: '#99f6e4',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    /* Smooth subtle scrollbars for tables on small screens */
+    ::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification Banner (Replaces alert/confirm) -->
+  <div id="toastBanner" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300">
+    <div class="flex items-center gap-3 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg border border-slate-700/80">
+      <span id="toastDot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+      <span id="toastMessage">Action completed</span>
+    </div>
+  </div>
+
+  <!-- Top Navigation & Profile Switcher Header -->
+  <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-4">
+      <!-- Top Row: Title + Quick Action Buttons -->
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div class="flex items-start sm:items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-50 via-white to-teal-50 border border-slate-200 flex items-center justify-center shrink-0 shadow-xs">
+            <svg class="w-5 h-5 text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l5.5-5.5 4 4L21 7" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16 7h5v5" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900">
+                Pediatric Growth &amp; Milestone Tracker
+              </h1>
+              <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200/70">
+                Nia &amp; Noa · Birth → 3M 27D
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Combined longitudinal growth records · Saved locally in your browser for ongoing GitHub Pages tracking
+            </p>
+          </div>
+        </div>
+
+        <!-- Action Controls: Log Checkup, Export, Reset -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="openLogModalBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800 active:scale-[0.99] transition shadow-xs"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>+ Log New Checkup</span>
+          </button>
+
+          <button
+            id="exportCsvBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition"
+            title="Download all records as CSV"
+          >
+            <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+            </svg>
+            <span>Export CSV</span>
+          </button>
+
+          <button
+            id="exportJsonBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition"
+            title="Download all records as JSON"
+          >
+            <span>Export JSON</span>
+          </button>
+
+          <button
+            id="resetDataBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white text-slate-500 border border-slate-200 hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50/50 transition"
+            title="Restore original transcribed growth cards"
+          >
+            <span>Reset</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom Row: Profile Selector Pills + X-Axis Scale Toggle -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-1">
+        <!-- Profile Selector Pills -->
+        <div class="inline-flex flex-wrap items-center gap-1.5 bg-slate-100 p-1 rounded-2xl border border-slate-200/80 self-start" role="tablist" aria-label="Baby Profile Selector">
+          <button
+            id="profile-nia"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-profile="nia"
+            class="profile-pill inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition"
+          >
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+            <span>Baby Nia</span>
+          </button>
+
+          <button
+            id="profile-noa"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-profile="noa"
+            class="profile-pill inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition"
+          >
+            <span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>
+            <span>Baby Noa</span>
+          </button>
+
+          <button
+            id="profile-compare"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            data-profile="compare"
+            class="profile-pill inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition"
+          >
+            <span class="flex -space-x-1">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-500 ring-1 ring-white"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-teal-600 ring-1 ring-white"></span>
+            </span>
+            <span>Compare Both (Twins / Side-by-Side)</span>
+          </button>
+        </div>
+
+        <!-- X-Axis Scale Toggle -->
+        <div class="inline-flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200/80 self-start sm:self-auto" role="group" aria-label="Chart X-Axis Scale">
+          <button
+            id="axisStepsBtn"
+            type="button"
+            class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-900 shadow-xs transition"
+          >
+            Checkup Steps
+          </button>
+          <button
+            id="axisDaysBtn"
+            type="button"
+            class="px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition"
+          >
+            Actual Age (Days)
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Dashboard Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8">
+
+    <!-- KPI Summary Cards (Rendered dynamically for Nia, Noa, or Compare Both) -->
+    <section id="kpiGrid" aria-label="Key growth indicators" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+      <!-- Populated via JS -->
+    </section>
+
+    <!-- Main Interactive Chart Card -->
+    <section aria-label="Interactive Growth Charts" class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-6 lg:p-7 shadow-xs">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-5 border-b border-slate-100">
+        <div>
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <h2 id="chartTitle" class="text-lg sm:text-xl font-bold text-slate-900">Weight Progression (kg)</h2>
+            <span id="chartModeBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">
+              Nia vs. Noa
+            </span>
+          </div>
+          <p id="chartSubtitle" class="text-xs sm:text-sm text-slate-500 mt-1">
+            Comparing longitudinal weight curves from Birth (Day 0) to 3M 27D (Day 119)
+          </p>
+        </div>
+
+        <!-- Metric Tabs -->
+        <div class="inline-flex flex-wrap items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200/70 self-start lg:self-auto" role="tablist" aria-label="Growth Metrics">
+          <button
+            type="button"
+            role="tab"
+            data-metric="weight"
+            class="metric-tab px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition"
+          >
+            Weight (kg)
+          </button>
+          <button
+            type="button"
+            role="tab"
+            data-metric="length"
+            class="metric-tab px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition"
+          >
+            Length (cm)
+          </button>
+          <button
+            type="button"
+            role="tab"
+            data-metric="head"
+            class="metric-tab px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition"
+          >
+            Head Circumference (cm)
+          </button>
+          <button
+            type="button"
+            role="tab"
+            data-metric="overview"
+            class="metric-tab px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition"
+          >
+            All Metrics Overview
+          </button>
+        </div>
+      </div>
+
+      <!-- Chart Container (Single Large Chart OR 3-Panel Overview Grid) -->
+      <div id="singleChartWrapper" class="relative w-full h-[330px] sm:h-[390px] lg:h-[430px] mt-5">
+        <canvas id="primaryGrowthChart"></canvas>
+      </div>
+
+      <div id="overviewChartsGrid" class="hidden grid-cols-1 lg:grid-cols-3 gap-5 mt-5">
+        <div class="bg-slate-50/70 rounded-xl border border-slate-200/70 p-4">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Weight Curve (kg)</h3>
+          <div class="relative h-[240px]">
+            <canvas id="overviewWeightChart"></canvas>
+          </div>
+        </div>
+        <div class="bg-slate-50/70 rounded-xl border border-slate-200/70 p-4">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Length Curve (cm)</h3>
+          <div class="relative h-[240px]">
+            <canvas id="overviewLengthChart"></canvas>
+          </div>
+        </div>
+        <div class="bg-slate-50/70 rounded-xl border border-slate-200/70 p-4">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Head Circumference (cm)</h3>
+          <div class="relative h-[240px]">
+            <canvas id="overviewHeadChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interval Delta Strip -->
+      <div class="mt-6 pt-5 border-t border-slate-100">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-3">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            Visit-by-Visit Growth Velocity (<span id="deltaStripLabel">Weight Gains</span>)
+          </span>
+          <span class="text-xs text-slate-400">
+            Click any checkup card or table row to highlight that visit
+          </span>
+        </div>
+        <div id="intervalDeltaStrip" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Detailed Checkup History Table (Individual or Side-by-Side Comparison) -->
+    <section aria-label="Checkup History Table" class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+      <div class="px-5 sm:px-6 py-4 sm:py-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h2 id="tableSectionTitle" class="text-lg font-bold text-slate-900">Side-by-Side Checkup Comparison Table</h2>
+          <p id="tableSectionSubtitle" class="text-xs sm:text-sm text-slate-500">
+            Synchronized measurements and visit-over-visit deltas for Baby Nia and Baby Noa
+          </p>
+        </div>
+        <div class="flex items-center gap-2 self-start sm:self-auto">
+          <span id="recordCountBadge" class="text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1 rounded-full">
+            7 Checkups · Day 0 → Day 119
+          </span>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead id="historyTableHead" class="bg-slate-50/90 border-b border-slate-200/80 text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <!-- Populated via JS -->
+          </thead>
+          <tbody id="historyTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm tabular-nums">
+            <!-- Populated via JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Clinical & Transcription Notes Footer -->
+      <div class="px-5 sm:px-6 py-3.5 bg-slate-50/70 border-t border-slate-100 text-xs text-slate-500 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <span class="font-semibold text-slate-700">Card Notes:</span> Both babies experienced a normal initial newborn weight dip by Day 9 (Nia: <span class="font-medium text-slate-700">-0.100 kg</span>, Noa: <span class="font-medium text-slate-700">-0.140 kg</span>) before rebounding above birth weight by Day 17.
+        </div>
+        <span class="text-slate-400 shrink-0">Stored in browser localStorage</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal: Log New Checkup Entry -->
+  <div id="logCheckupModal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-lg overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 id="modalTitle" class="text-base sm:text-lg font-bold text-slate-900">Log New Checkup Entry</h3>
+          <p class="text-xs text-slate-500">New entries save automatically to your browser's localStorage.</p>
+        </div>
+        <button id="closeLogModalBtn" type="button" class="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition" aria-label="Close modal">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="logCheckupForm" class="p-6 space-y-4">
+        <!-- Baby Selector -->
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Baby Profile</label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="cursor-pointer">
+              <input type="radio" name="babyTarget" value="nia" class="peer sr-only" checked />
+              <div class="p-3 rounded-xl border border-slate-200 peer-checked:border-rose-500 peer-checked:bg-rose-50/60 flex items-center gap-2.5 transition">
+                <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                <span class="text-sm font-semibold text-slate-900">Baby Nia</span>
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="babyTarget" value="noa" class="peer sr-only" />
+              <div class="p-3 rounded-xl border border-slate-200 peer-checked:border-teal-600 peer-checked:bg-teal-50/60 flex items-center gap-2.5 transition">
+                <span class="w-3 h-3 rounded-full bg-teal-600"></span>
+                <span class="text-sm font-semibold text-slate-900">Baby Noa</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Date, Age Label, Age in Days -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="inputDate" class="block text-xs font-semibold text-slate-700 mb-1">Visit Date</label>
+            <input
+              id="inputDate"
+              type="text"
+              placeholder="e.g. 21/12/26"
+              required
+              class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900/15 focus:border-slate-900"
+            />
+          </div>
+          <div>
+            <label for="inputAgeLabel" class="block text-xs font-semibold text-slate-700 mb-1">Age Label</label>
+            <input
+              id="inputAgeLabel"
+              type="text"
+              placeholder="e.g. 4M 27D"
+              required
+              class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900/15 focus:border-slate-900"
+            />
+          </div>
+          <div>
+            <label for="inputDays" class="block text-xs font-semibold text-slate-700 mb-1">Age (Days)</label>
+            <input
+              id="inputDays"
+              type="number"
+              min="0"
+              max="2000"
+              step="1"
+              placeholder="e.g. 149"
+              required
+              class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900/15 focus:border-slate-900 tabular-nums"
+            />
+          </div>
+        </div>
+
+        <!-- Measurements: Weight, Length, Head Circ -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="inputWeight" class="block text-xs font-semibold text-slate-700 mb-1">Weight (kg)</label>
+            <input
+              id="inputWeight"
+              type="number"
+              min="0.5"
+              max="35"
+              step="0.005"
+              placeholder="e.g. 6.150"
+              required
+              class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900/15 focus:border-slate-900 tabular-nums"
+            />
+          </div>
+          <div>
+            <label for="inputLength" class="block text-xs font-semibold text-slate-700 mb-1">Length (cm)</label>
+            <input
+              id="inputLength"
+              type="number"
+              min="30"
+              max="130"
+              step="0.1"
+              placeholder="e.g. 63.5"
+              required
+              class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900/15 focus:border-slate-900 tabular-nums"
+            />
+          </div>
+          <div>
+            <label for="inputHead" class="block text-xs font-semibold text-slate-700 mb-1">Head Circ. (cm)</label>
+            <input
+              id="inputHead"
+              type="number"
+              min="25"
+              max="65"
+              step="0.1"
+              placeholder="e.g. 41.8"
+              required
+              class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900/15 focus:border-slate-900 tabular-nums"
+            />
+          </div>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2.5 border-t border-slate-100">
+          <button
+            id="cancelLogModalBtn"
+            type="button"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800 transition shadow-xs"
+          >
+            Save Checkup Entry
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirm Reset Modal (Replaces window.confirm) -->
+  <div id="resetConfirmModal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-md p-6 space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+          </svg>
+        </div>
+        <div>
+          <h3 id="resetModalTitle" class="text-base font-bold text-slate-900">Reset to Original Card Data?</h3>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">
+            This will remove any custom entries you logged in this browser and restore the 7 original checkups from Baby Nia's and Baby Noa's cards.
+          </p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2.5 pt-2">
+        <button id="cancelResetBtn" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+          Keep My Data
+        </button>
+        <button id="confirmResetBtn" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700 transition">
+          Restore Original Cards
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Storage key for persisting combined Nia & Noa growth data on GitHub Pages.
+     */
+    const STORAGE_KEY = 'pediatric_growth_nia_noa_v1';
+
+    /**
+     * Original baseline dataset transcribed from both uploaded baby growth cards.
+     */
+    const DEFAULT_RECORDS = {
+      nia: [
+        { date: 'Birth', ageLabel: 'Birth', days: 0, weight: 2.550, length: 47.0, head: 34.0, isCustom: false },
+        { date: '03/08/26', ageLabel: '9 Days', days: 9, weight: 2.450, length: 47.0, head: 34.0, isCustom: false },
+        { date: '11/08/26', ageLabel: '17 Days', days: 17, weight: 2.880, length: 48.9, head: 35.0, isCustom: false },
+        { date: '15/08/26', ageLabel: '21 Days', days: 21, weight: 3.010, length: 50.0, head: 35.3, isCustom: false },
+        { date: '28/08/26', ageLabel: '1M 4D', days: 34, weight: 3.545, length: 51.3, head: 36.5, isCustom: false },
+        { date: '26/09/26', ageLabel: '2M 2D', days: 63, weight: 4.250, length: 54.1, head: 38.4, isCustom: false },
+        { date: '21/11/26', ageLabel: '3M 27D', days: 119, weight: 5.320, length: 60.0, head: 40.7, isCustom: false }
+      ],
+      noa: [
+        { date: 'Birth', ageLabel: 'Birth', days: 0, weight: 2.570, length: 48.0, head: 34.0, isCustom: false },
+        { date: '03/08/26', ageLabel: '9 Days', days: 9, weight: 2.430, length: 47.3, head: 33.5, isCustom: false },
+        { date: '11/08/26', ageLabel: '17 Days', days: 17, weight: 2.765, length: 48.0, head: 34.2, isCustom: false },
+        { date: '15/08/26', ageLabel: '21 Days', days: 21, weight: 2.940, length: 49.1, head: 34.5, isCustom: false },
+        { date: '28/08/26', ageLabel: '1M 4D', days: 34, weight: 3.370, length: 50.2, head: 35.7, isCustom: false },
+        { date: '26/09/26', ageLabel: '2M 2D', days: 63, weight: 3.955, length: 52.1, head: 37.0, isCustom: false },
+        { date: '21/11/26', ageLabel: '3M 27D', days: 119, weight: 4.995, length: 57.9, head: 39.8, isCustom: false }
+      ]
+    };
+
+    // Palette tokens for Nia (Rose-Coral) and Noa (Teal-Emerald)
+    const THEME = {
+      nia: {
+        name: 'Baby Nia',
+        short: 'Nia',
+        stroke: '#e11d48',
+        point: '#f43f5e',
+        fillStart: 'rgba(244, 63, 94, 0.22)',
+        fillEnd: 'rgba(244, 63, 94, 0.01)',
+        badgeBg: 'bg-rose-50 text-rose-700 border-rose-200/80',
+        dotClass: 'bg-rose-500'
+      },
+      noa: {
+        name: 'Baby Noa',
+        short: 'Noa',
+        stroke: '#0d9488',
+        point: '#14b8a6',
+        fillStart: 'rgba(20, 184, 166, 0.22)',
+        fillEnd: 'rgba(20, 184, 166, 0.01)',
+        badgeBg: 'bg-teal-50 text-teal-700 border-teal-200/80',
+        dotClass: 'bg-teal-600'
+      }
+    };
+
+    // Application state
+    const appState = {
+      records: loadRecords(),
+      profile: 'compare',   // 'nia' | 'noa' | 'compare'
+      metric: 'weight',     // 'weight' | 'length' | 'head' | 'overview'
+      axisMode: 'steps',    // 'steps' | 'days'
+      highlightedIndex: null
+    };
+
+    // Chart.js instances
+    let primaryChart = null;
+    let overviewCharts = { weight: null, length: null, head: null };
+
+    /**
+     * Load records from localStorage or clone defaults.
+     */
+    function loadRecords() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.nia) && Array.isArray(parsed.noa)) {
+            return {
+              nia: sortByDays(parsed.nia),
+              noa: sortByDays(parsed.noa)
+            };
+          }
+        }
+      } catch (err) {
+        console.warn('Unable to read localStorage, falling back to default records.', err);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_RECORDS));
+    }
+
+    /**
+     * Persist records to localStorage.
+     */
+    function saveRecords() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState.records));
+      } catch (err) {
+        console.warn('Unable to save to localStorage.', err);
+      }
+    }
+
+    /**
+     * Sort entries chronologically by age in days.
+     */
+    function sortByDays(list) {
+      return [...list].sort((a, b) => a.days - b.days);
+    }
+
+    /**
+     * Enrich a baby's sorted list with interval deltas from the previous checkup.
+     */
+    function enrichSeries(list) {
+      const sorted = sortByDays(list);
+      return sorted.map((item, idx) => {
+        if (idx === 0) {
+          return {
+            ...item,
+            deltaWeight: null,
+            deltaLength: null,
+            deltaHead: null,
+            daysSincePrev: null
+          };
+        }
+        const prev = sorted[idx - 1];
+        return {
+          ...item,
+          deltaWeight: Number((item.weight - prev.weight).toFixed(3)),
+          deltaLength: Number((item.length - prev.length).toFixed(1)),
+          deltaHead: Number((item.head - prev.head).toFixed(1)),
+          daysSincePrev: item.days - prev.days
+        };
+      });
+    }
+
+    /**
+     * Show non-intrusive toast message.
+     */
+    let toastTimer = null;
+    function showToast(message, type = 'success') {
+      const banner = document.getElementById('toastBanner');
+      const msgEl = document.getElementById('toastMessage');
+      const dotEl = document.getElementById('toastDot');
+
+      msgEl.textContent = message;
+      dotEl.className = `w-2 h-2 rounded-full shrink-0 ${
+        type === 'warn' ? 'bg-amber-400' : 'bg-emerald-400'
+      }`;
+
+      banner.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 3200);
+    }
+
+    /**
+     * Format signed delta with unit.
+     */
+    function formatDelta(val, decimals, unit) {
+      if (val === null || val === undefined || Number.isNaN(val)) return '—';
+      const sign = val > 0 ? '+' : '';
+      return `${sign}${val.toFixed(decimals)} ${unit}`;
+    }
+
+    /**
+     * Return Tailwind badge styling classes for delta sign.
+     */
+    function getDeltaBadgeClass(val) {
+      if (val === null || val === undefined) return 'bg-slate-100 text-slate-400';
+      if (val > 0) return 'bg-emerald-50 text-emerald-700 border border-emerald-200/70';
+      if (val < 0) return 'bg-amber-50 text-amber-700 border border-amber-200/70';
+      return 'bg-slate-100 text-slate-600';
+    }
+
+    /**
+     * Render the 4 KPI summary cards based on selected profile.
+     */
+    function renderKPICards() {
+      const container = document.getElementById('kpiGrid');
+      const nia = enrichSeries(appState.records.nia);
+      const noa = enrichSeries(appState.records.noa);
+
+      const niaFirst = nia[0];
+      const niaLast = nia[nia.length - 1];
+      const noaFirst = noa[0];
+      const noaLast = noa[noa.length - 1];
+
+      if (appState.profile === 'compare') {
+        const niaGain = niaLast.weight - niaFirst.weight;
+        const niaPct = ((niaGain / niaFirst.weight) * 100).toFixed(1);
+        const noaGain = noaLast.weight - noaFirst.weight;
+        const noaPct = ((noaGain / noaFirst.weight) * 100).toFixed(1);
+
+        container.innerHTML = `
+          <!-- Latest Weight Comparison -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Latest Weight (${niaLast.ageLabel})</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 tabular-nums">
+                Δ ${(niaLast.weight - noaLast.weight >= 0 ? '+' : '') + (niaLast.weight - noaLast.weight).toFixed(3)} kg
+              </span>
+            </div>
+            <div class="mt-3 space-y-1.5 tabular-nums">
+              <div class="flex items-baseline justify-between">
+                <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-700">
+                  <span class="w-2 h-2 rounded-full bg-rose-500"></span> Nia
+                </span>
+                <span class="text-xl sm:text-2xl font-bold text-slate-900">${niaLast.weight.toFixed(3)} <span class="text-xs font-medium text-slate-500">kg</span></span>
+              </div>
+              <div class="flex items-baseline justify-between">
+                <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700">
+                  <span class="w-2 h-2 rounded-full bg-teal-600"></span> Noa
+                </span>
+                <span class="text-xl sm:text-2xl font-bold text-slate-900">${noaLast.weight.toFixed(3)} <span class="text-xs font-medium text-slate-500">kg</span></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Latest Length Comparison -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Latest Length (${niaLast.ageLabel})</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 tabular-nums">
+                Δ ${(niaLast.length - noaLast.length >= 0 ? '+' : '') + (niaLast.length - noaLast.length).toFixed(1)} cm
+              </span>
+            </div>
+            <div class="mt-3 space-y-1.5 tabular-nums">
+              <div class="flex items-baseline justify-between">
+                <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-700">
+                  <span class="w-2 h-2 rounded-full bg-rose-500"></span> Nia
+                </span>
+                <span class="text-xl sm:text-2xl font-bold text-slate-900">${niaLast.length.toFixed(1)} <span class="text-xs font-medium text-slate-500">cm</span></span>
+              </div>
+              <div class="flex items-baseline justify-between">
+                <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700">
+                  <span class="w-2 h-2 rounded-full bg-teal-600"></span> Noa
+                </span>
+                <span class="text-xl sm:text-2xl font-bold text-slate-900">${noaLast.length.toFixed(1)} <span class="text-xs font-medium text-slate-500">cm</span></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Latest Head Circumference Comparison -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Latest Head Circ.</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 tabular-nums">
+                Δ ${(niaLast.head - noaLast.head >= 0 ? '+' : '') + (niaLast.head - noaLast.head).toFixed(1)} cm
+              </span>
+            </div>
+            <div class="mt-3 space-y-1.5 tabular-nums">
+              <div class="flex items-baseline justify-between">
+                <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-700">
+                  <span class="w-2 h-2 rounded-full bg-rose-500"></span> Nia
+                </span>
+                <span class="text-xl sm:text-2xl font-bold text-slate-900">${niaLast.head.toFixed(1)} <span class="text-xs font-medium text-slate-500">cm</span></span>
+              </div>
+              <div class="flex items-baseline justify-between">
+                <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700">
+                  <span class="w-2 h-2 rounded-full bg-teal-600"></span> Noa
+                </span>
+                <span class="text-xl sm:text-2xl font-bold text-slate-900">${noaLast.head.toFixed(1)} <span class="text-xs font-medium text-slate-500">cm</span></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Total Gain Since Birth -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Gain Since Birth</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+                Weight %
+              </span>
+            </div>
+            <div class="mt-3 space-y-2 tabular-nums">
+              <div class="flex items-center justify-between">
+                <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-700">
+                  <span class="w-2 h-2 rounded-full bg-rose-500"></span> Nia
+                </span>
+                <span class="text-sm font-bold text-slate-900">+${niaGain.toFixed(3)} kg <span class="text-xs font-semibold text-rose-600">(+${niaPct}%)</span></span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700">
+                  <span class="w-2 h-2 rounded-full bg-teal-600"></span> Noa
+                </span>
+                <span class="text-sm font-bold text-slate-900">+${noaGain.toFixed(3)} kg <span class="text-xs font-semibold text-teal-600">(+${noaPct}%)</span></span>
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // Single Baby KPI View (Nia or Noa)
+      const isNia = appState.profile === 'nia';
+      const data = isNia ? nia : noa;
+      const first = data[0];
+      const last = data[data.length - 1];
+      const accentPill = isNia
+        ? 'bg-rose-50 text-rose-700 border border-rose-200/70'
+        : 'bg-teal-50 text-teal-700 border border-teal-200/70';
+
+      const weightGain = last.weight - first.weight;
+      const weightPct = ((weightGain / first.weight) * 100).toFixed(1);
+      const lengthGain = last.length - first.length;
+      const headGain = last.head - first.head;
+
+      container.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Latest Weight</span>
+            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${accentPill} tabular-nums">
+              +${weightGain.toFixed(3)} kg
+            </span>
+          </div>
+          <div class="mt-3 flex items-baseline gap-1.5 tabular-nums">
+            <span class="text-2xl sm:text-3xl font-bold text-slate-900">${last.weight.toFixed(3)}</span>
+            <span class="text-sm font-medium text-slate-500">kg</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-2 tabular-nums">
+            Birth: ${first.weight.toFixed(3)} kg · At ${last.ageLabel} (${last.date})
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Latest Length</span>
+            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${accentPill} tabular-nums">
+              +${lengthGain.toFixed(1)} cm
+            </span>
+          </div>
+          <div class="mt-3 flex items-baseline gap-1.5 tabular-nums">
+            <span class="text-2xl sm:text-3xl font-bold text-slate-900">${last.length.toFixed(1)}</span>
+            <span class="text-sm font-medium text-slate-500">cm</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-2 tabular-nums">
+            Birth: ${first.length.toFixed(1)} cm · Last gain: ${formatDelta(last.deltaLength, 1, 'cm')}
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Latest Head Circ.</span>
+            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${accentPill} tabular-nums">
+              +${headGain.toFixed(1)} cm
+            </span>
+          </div>
+          <div class="mt-3 flex items-baseline gap-1.5 tabular-nums">
+            <span class="text-2xl sm:text-3xl font-bold text-slate-900">${last.head.toFixed(1)}</span>
+            <span class="text-sm font-medium text-slate-500">cm</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-2 tabular-nums">
+            Birth: ${first.head.toFixed(1)} cm · Last gain: ${formatDelta(last.deltaHead, 1, 'cm')}
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Gain Since Birth</span>
+            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70 tabular-nums">
+              +${weightPct}%
+            </span>
+          </div>
+          <div class="mt-3 flex items-baseline gap-1.5 tabular-nums">
+            <span class="text-2xl sm:text-3xl font-bold text-slate-900">+${weightGain.toFixed(3)}</span>
+            <span class="text-sm font-medium text-slate-500">kg</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-2 tabular-nums">
+            Over ${last.days} days (${data.length} checkups)
+          </p>
+        </div>
+      `;
+    }
+
+    /**
+     * Destroy existing Chart.js instances before rebuilding.
+     */
+    function destroyAllCharts() {
+      if (primaryChart) {
+        primaryChart.destroy();
+        primaryChart = null;
+      }
+      Object.keys(overviewCharts).forEach((k) => {
+        if (overviewCharts[k]) {
+          overviewCharts[k].destroy();
+          overviewCharts[k] = null;
+        }
+      });
+    }
+
+    /**
+     * Build a Chart.js dataset object for a given baby and metric key.
+     */
+    function makeBabyDataset(babyKey, enrichedList, metricKey, fillArea = true) {
+      const theme = THEME[babyKey];
+      const useDaysScale = appState.axisMode === 'days';
+
+      const points = enrichedList.map((entry, idx) => ({
+        x: useDaysScale ? entry.days : idx,
+        y: entry[metricKey],
+        raw: entry,
+        babyKey
+      }));
+
+      return {
+        label: theme.name,
+        data: points,
+        borderColor: theme.stroke,
+        backgroundColor: (context) => {
+          if (!fillArea) return 'transparent';
+          const { ctx, chartArea } = context.chart;
+          if (!chartArea) return theme.fillStart;
+          const grad = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+          grad.addColorStop(0, theme.fillStart);
+          grad.addColorStop(1, theme.fillEnd);
+          return grad;
+        },
+        borderWidth: 3,
+        fill: fillArea,
+        tension: 0.28,
+        pointRadius: enrichedList.map((_, idx) => (idx === appState.highlightedIndex ? 8 : 5)),
+        pointHoverRadius: 8,
+        pointBackgroundColor: enrichedList.map((_, idx) =>
+          idx === appState.highlightedIndex ? '#0f172a' : theme.point
+        ),
+        pointBorderColor: '#ffffff',
+        pointBorderWidth: 2
+      };
+    }
+
+    /**
+     * Render either the single active metric chart or the 3-panel All Metrics Overview.
+     */
+    function renderCharts() {
+      destroyAllCharts();
+
+      const nia = enrichSeries(appState.records.nia);
+      const noa = enrichSeries(appState.records.noa);
+
+      const singleWrapper = document.getElementById('singleChartWrapper');
+      const overviewGrid = document.getElementById('overviewChartsGrid');
+      const titleEl = document.getElementById('chartTitle');
+      const subtitleEl = document.getElementById('chartSubtitle');
+      const badgeEl = document.getElementById('chartModeBadge');
+
+      // Update header badge
+      if (appState.profile === 'compare') {
+        badgeEl.textContent = 'Compare: Nia vs. Noa';
+        badgeEl.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200/80';
+      } else if (appState.profile === 'nia') {
+        badgeEl.textContent = 'Baby Nia';
+        badgeEl.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200/80';
+      } else {
+        badgeEl.textContent = 'Baby Noa';
+        badgeEl.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200/80';
+      }
+
+      // Reference list for step labels on X-axis
+      const stepReference = appState.profile === 'noa' ? noa : nia;
+
+      if (appState.metric === 'overview') {
+        singleWrapper.classList.add('hidden');
+        overviewGrid.classList.remove('hidden');
+        overviewGrid.classList.add('grid');
+
+        titleEl.textContent = 'All Metrics Overview (Weight, Length & Head Circumference)';
+        subtitleEl.textContent =
+          appState.profile === 'compare'
+            ? 'Synchronized multi-metric growth curves comparing Baby Nia and Baby Noa'
+            : `Complete multi-metric growth trajectory for ${THEME[appState.profile].name}`;
+
+        const miniSpecs = [
+          { key: 'weight', canvasId: 'overviewWeightChart', unit: 'kg', decimals: 3 },
+          { key: 'length', canvasId: 'overviewLengthChart', unit: 'cm', decimals: 1 },
+          { key: 'head', canvasId: 'overviewHeadChart', unit: 'cm', decimals: 1 }
+        ];
+
+        miniSpecs.forEach((spec) => {
+          const datasets = [];
+          if (appState.profile === 'compare') {
+            datasets.push(makeBabyDataset('nia', nia, spec.key, false));
+            datasets.push(makeBabyDataset('noa', noa, spec.key, false));
+          } else {
+            const list = appState.profile === 'nia' ? nia : noa;
+            datasets.push(makeBabyDataset(appState.profile, list, spec.key, true));
+          }
+
+          const ctx = document.getElementById(spec.canvasId).getContext('2d');
+          overviewCharts[spec.key] = new Chart(ctx, {
+            type: 'line',
+            data: { datasets },
+            options: buildCommonChartOptions(spec.unit, spec.decimals, stepReference, true)
+          });
+        });
+        return;
+      }
+
+      // Single Primary Metric Chart
+      singleWrapper.classList.remove('hidden');
+      overviewGrid.classList.add('hidden');
+      overviewGrid.classList.remove('grid');
+
+      const metricMeta = {
+        weight: {
+          title: 'Weight Progression (kg)',
+          subtitle: 'Tracks newborn physiological dip at Day 9 and subsequent weight gain trajectory',
+          unit: 'kg',
+          decimals: 3
+        },
+        length: {
+          title: 'Length Progression (cm)',
+          subtitle: 'Recumbent length growth across recorded pediatric visits',
+          unit: 'cm',
+          decimals: 1
+        },
+        head: {
+          title: 'Head Circumference Progression (cm)',
+          subtitle: 'Occipitofrontal head circumference growth across visits',
+          unit: 'cm',
+          decimals: 1
+        }
+      }[appState.metric];
+
+      titleEl.textContent = metricMeta.title;
+      subtitleEl.textContent = metricMeta.subtitle;
+
+      const datasets = [];
+      if (appState.profile === 'compare') {
+        datasets.push(makeBabyDataset('nia', nia, appState.metric, false));
+        datasets.push(makeBabyDataset('noa', noa, appState.metric, false));
+      } else {
+        const list = appState.profile === 'nia' ? nia : noa;
+        datasets.push(makeBabyDataset(appState.profile, list, appState.metric, true));
+      }
+
+      const ctx = document.getElementById('primaryGrowthChart').getContext('2d');
+      primaryChart = new Chart(ctx, {
+        type: 'line',
+        data: { datasets },
+        options: buildCommonChartOptions(metricMeta.unit, metricMeta.decimals, stepReference, false)
+      });
+    }
+
+    /**
+     * Build shared Chart.js options supporting both Checkup Steps and Actual Age (Days).
+     */
+    function buildCommonChartOptions(unit, decimals, stepReference, isCompact) {
+      const useDaysScale = appState.axisMode === 'days';
+
+      return {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: {
+          mode: 'nearest',
+          axis: 'x',
+          intersect: false
+        },
+        onClick: (_, elements) => {
+          if (elements && elements.length > 0) {
+            const idx = elements[0].index;
+            toggleHighlightIndex(idx);
+          }
+        },
+        plugins: {
+          legend: {
+            display: appState.profile === 'compare',
+            position: 'top',
+            align: 'end',
+            labels: {
+              usePointStyle: true,
+              boxWidth: 8,
+              font: { family: 'Inter', size: isCompact ? 11 : 12, weight: 600 }
+            }
+          },
+          tooltip: {
+            backgroundColor: '#0f172a',
+            titleColor: '#f8fafc',
+            bodyColor: '#e2e8f0',
+            borderColor: '#334155',
+            borderWidth: 1,
+            padding: 12,
+            cornerRadius: 10,
+            titleFont: { family: 'Inter', size: 12.5, weight: 700 },
+            bodyFont: { family: 'Inter', size: 12 },
+            callbacks: {
+              title: (items) => {
+                if (!items.length) return '';
+                const raw = items[0].raw.raw;
+                return `${raw.ageLabel} · ${raw.date} (Day ${raw.days})`;
+              },
+              label: (item) => {
+                const raw = item.raw.raw;
+                const val = Number(item.raw.y).toFixed(decimals);
+                const deltaField =
+                  unit === 'kg'
+                    ? raw.deltaWeight
+                    : item.dataset.data[0]?.raw?.length === item.raw.y || appState.metric === 'length'
+                    ? raw.deltaLength
+                    : raw.deltaHead;
+
+                // Determine exact delta field from value match when in overview mode
+                let exactDelta = null;
+                if (unit === 'kg') exactDelta = raw.deltaWeight;
+                else if (Math.abs(raw.length - item.raw.y) < 0.001 && appState.metric !== 'head') exactDelta = raw.deltaLength;
+                else exactDelta = raw.deltaHead;
+
+                const deltaTxt =
+                  exactDelta !== null
+                    ? ` (${formatDelta(exactDelta, decimals, unit)} vs prev)`
+                    : ' (Birth baseline)';
+
+                return ` ${item.dataset.label}: ${val} ${unit}${deltaTxt}`;
+              }
+            }
+          }
+        },
+        scales: {
+          x: useDaysScale
+            ? {
+                type: 'linear',
+                min: 0,
+                grid: { color: '#f1f5f9' },
+                title: {
+                  display: !isCompact,
+                  text: 'Actual Age (Days Since Birth)',
+                  color: '#64748b',
+                  font: { family: 'Inter', size: 11.5, weight: 600 }
+                },
+                ticks: {
+                  color: '#475569',
+                  font: { family: 'Inter', size: 11, weight: 500 },
+                  callback: (val) => `Day ${val}`
+                }
+              }
+            : {
+                type: 'linear',
+                min: 0,
+                max: Math.max(stepReference.length - 1, 1),
+                grid: { color: '#f1f5f9' },
+                ticks: {
+                  stepSize: 1,
+                  color: '#475569',
+                  maxRotation: 30,
+                  font: { family: 'Inter', size: isCompact ? 10 : 11.5, weight: 500 },
+                  callback: (val) => {
+                    const entry = stepReference[Math.round(val)];
+                    if (!entry) return '';
+                    return isCompact ? entry.ageLabel : `${entry.ageLabel} (${entry.date})`;
+                  }
+                }
+              },
+          y: {
+            grid: { color: '#e2e8f0' },
+            ticks: {
+              color: '#475569',
+              font: { family: 'Inter', size: 11, weight: 500 },
+              callback: (v) => `${Number(v).toFixed(decimals === 3 ? 2 : 1)} ${unit}`
+            }
+          }
+        }
+      };
+    }
+
+    /**
+     * Render the Interval Delta Strip showing visit-by-visit gains.
+     */
+    function renderIntervalDeltaStrip() {
+      const container = document.getElementById('intervalDeltaStrip');
+      const labelEl = document.getElementById('deltaStripLabel');
+
+      const metricKey = appState.metric === 'overview' ? 'weight' : appState.metric;
+      const metricCfg = {
+        weight: { label: 'Weight Gains (kg)', field: 'deltaWeight', decimals: 3, unit: 'kg' },
+        length: { label: 'Length Gains (cm)', field: 'deltaLength', decimals: 1, unit: 'cm' },
+        head: { label: 'Head Circumference Gains (cm)', field: 'deltaHead', decimals: 1, unit: 'cm' }
+      }[metricKey];
+
+      labelEl.textContent = metricCfg.label;
+      container.innerHTML = '';
+
+      const nia = enrichSeries(appState.records.nia);
+      const noa = enrichSeries(appState.records.noa);
+
+      if (appState.profile === 'compare') {
+        const maxLen = Math.max(nia.length, noa.length);
+        for (let i = 1; i < maxLen; i++) {
+          const niaCurr = nia[i];
+          const noaCurr = noa[i];
+          const prevLabel = (nia[i - 1] || noa[i - 1])?.ageLabel || '';
+          const currLabel = (niaCurr || noaCurr)?.ageLabel || '';
+          const currDate = (niaCurr || noaCurr)?.date || '';
+          const isSelected = appState.highlightedIndex === i;
+
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = `text-left p-3 rounded-xl border transition tabular-nums ${
+            isSelected
+              ? 'border-slate-900 bg-slate-50 ring-1 ring-slate-900/15'
+              : 'border-slate-200/80 bg-white hover:border-slate-300 hover:bg-slate-50/70'
+          }`;
+
+          const niaVal = niaCurr ? niaCurr[metricCfg.field] : null;
+          const noaVal = noaCurr ? noaCurr[metricCfg.field] : null;
+
+          card.innerHTML = `
+            <div class="flex items-center justify-between text-[11px] font-medium text-slate-400">
+              <span class="truncate">${prevLabel} → ${currLabel}</span>
+            </div>
+            <div class="mt-1.5 space-y-1">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[11px] font-semibold text-rose-700">Nia</span>
+                <span class="text-[11px] font-bold px-1.5 py-0.5 rounded ${getDeltaBadgeClass(niaVal)}">
+                  ${formatDelta(niaVal, metricCfg.decimals, metricCfg.unit)}
+                </span>
+              </div>
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[11px] font-semibold text-teal-700">Noa</span>
+                <span class="text-[11px] font-bold px-1.5 py-0.5 rounded ${getDeltaBadgeClass(noaVal)}">
+                  ${formatDelta(noaVal, metricCfg.decimals, metricCfg.unit)}
+                </span>
+              </div>
+            </div>
+            <div class="text-[10px] text-slate-400 mt-1.5">${currDate}</div>
+          `;
+
+          card.addEventListener('click', () => toggleHighlightIndex(i));
+          container.appendChild(card);
+        }
+        return;
+      }
+
+      // Single baby delta strip
+      const list = appState.profile === 'nia' ? nia : noa;
+      for (let i = 1; i < list.length; i++) {
+        const prev = list[i - 1];
+        const curr = list[i];
+        const val = curr[metricCfg.field];
+        const isSelected = appState.highlightedIndex === i;
+
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = `text-left p-3 rounded-xl border transition tabular-nums ${
+          isSelected
+            ? 'border-slate-900 bg-slate-50 ring-1 ring-slate-900/15'
+            : 'border-slate-200/80 bg-white hover:border-slate-300 hover:bg-slate-50/70'
+        }`;
+
+        card.innerHTML = `
+          <div class="text-[11px] font-medium text-slate-400 truncate">
+            ${prev.ageLabel} → ${curr.ageLabel}
+          </div>
+          <div class="mt-1.5">
+            <span class="inline-block text-xs font-bold px-2 py-0.5 rounded-md ${getDeltaBadgeClass(val)}">
+              ${formatDelta(val, metricCfg.decimals, metricCfg.unit)}
+            </span>
+          </div>
+          <div class="text-[11px] text-slate-400 mt-1">${curr.date} · +${curr.daysSincePrev}d</div>
+        `;
+
+        card.addEventListener('click', () => toggleHighlightIndex(i));
+        container.appendChild(card);
+      }
+    }
+
+    /**
+     * Render the Checkup History Table (either Side-by-Side Comparison or Single Baby Detail).
+     */
+    function renderHistoryTable() {
+      const thead = document.getElementById('historyTableHead');
+      const tbody = document.getElementById('historyTableBody');
+      const titleEl = document.getElementById('tableSectionTitle');
+      const subtitleEl = document.getElementById('tableSectionSubtitle');
+      const badgeEl = document.getElementById('recordCountBadge');
+
+      const nia = enrichSeries(appState.records.nia);
+      const noa = enrichSeries(appState.records.noa);
+
+      if (appState.profile === 'compare') {
+        titleEl.textContent = 'Side-by-Side Checkup Comparison Table (Nia & Noa)';
+        subtitleEl.textContent = 'Direct comparison of Weight, Length, and Head Circumference at every recorded milestone';
+        const maxRows = Math.max(nia.length, noa.length);
+        const maxDays = Math.max(nia[nia.length - 1]?.days || 0, noa[noa.length - 1]?.days || 0);
+        badgeEl.textContent = `${maxRows} Checkups · Day 0 → Day ${maxDays}`;
+
+        thead.innerHTML = `
+          <tr>
+            <th class="py-3.5 px-4 sm:px-5">Date</th>
+            <th class="py-3.5 px-3">Age (Days)</th>
+            <th class="py-3.5 px-3 text-rose-700 bg-rose-50/40">Nia Weight</th>
+            <th class="py-3.5 px-3 text-teal-700 bg-teal-50/40">Noa Weight</th>
+            <th class="py-3.5 px-3 text-rose-700 bg-rose-50/40">Nia Length</th>
+            <th class="py-3.5 px-3 text-teal-700 bg-teal-50/40">Noa Length</th>
+            <th class="py-3.5 px-3 text-rose-700 bg-rose-50/40">Nia Head</th>
+            <th class="py-3.5 px-4 sm:px-5 text-teal-700 bg-teal-50/40">Noa Head</th>
+          </tr>
+        `;
+
+        tbody.innerHTML = '';
+        for (let i = 0; i < maxRows; i++) {
+          const rNia = nia[i];
+          const rNoa = noa[i];
+          const ref = rNia || rNoa;
+          const isHighlighted = appState.highlightedIndex === i;
+
+          const tr = document.createElement('tr');
+          tr.className = `cursor-pointer transition ${
+            isHighlighted ? 'bg-amber-50/60' : 'hover:bg-slate-50/90'
+          }`;
+
+          tr.innerHTML = `
+            <td class="py-3.5 px-4 sm:px-5 font-semibold text-slate-900 whitespace-nowrap">${ref.date}</td>
+            <td class="py-3.5 px-3 text-slate-600 whitespace-nowrap">${ref.ageLabel} <span class="text-xs text-slate-400">(${ref.days}d)</span></td>
+            <td class="py-3.5 px-3 whitespace-nowrap bg-rose-50/20">
+              ${
+                rNia
+                  ? `<span class="font-semibold text-slate-900">${rNia.weight.toFixed(3)} kg</span>
+                     <span class="ml-1 text-[11px] font-semibold px-1.5 py-0.5 rounded ${getDeltaBadgeClass(rNia.deltaWeight)}">${formatDelta(rNia.deltaWeight, 3, '')}</span>`
+                  : '—'
+              }
+            </td>
+            <td class="py-3.5 px-3 whitespace-nowrap bg-teal-50/20">
+              ${
+                rNoa
+                  ? `<span class="font-semibold text-slate-900">${rNoa.weight.toFixed(3)} kg</span>
+                     <span class="ml-1 text-[11px] font-semibold px-1.5 py-0.5 rounded ${getDeltaBadgeClass(rNoa.deltaWeight)}">${formatDelta(rNoa.deltaWeight, 3, '')}</span>`
+                  : '—'
+              }
+            </td>
+            <td class="py-3.5 px-3 whitespace-nowrap bg-rose-50/20">
+              ${
+                rNia
+                  ? `<span class="font-medium text-slate-800">${rNia.length.toFixed(1)} cm</span>
+                     <span class="ml-1 text-[11px] font-semibold px-1.5 py-0.5 rounded ${getDeltaBadgeClass(rNia.deltaLength)}">${formatDelta(rNia.deltaLength, 1, '')}</span>`
+                  : '—'
+              }
+            </td>
+            <td class="py-3.5 px-3 whitespace-nowrap bg-teal-50/20">
+              ${
+                rNoa
+                  ? `<span class="font-medium text-slate-800">${rNoa.length.toFixed(1)} cm</span>
+                     <span class="ml-1 text-[11px] font-semibold px-1.5 py-0.5 rounded ${getDeltaBadgeClass(rNoa.deltaLength)}">${formatDelta(rNoa.deltaLength, 1, '')}</span>`
+                  : '—'
+              }
+            </td>
+            <td class="py-3.5 px-3 whitespace-nowrap bg-rose-50/20">
+              ${
+                rNia
+                  ? `<span class="font-medium text-slate-800">${rNia.head.toFixed(1)} cm</span>
+                     <span class="ml-1 text-[11px] font-semibold px-1.5 py-0.5 rounded ${getDeltaBadgeClass(rNia.deltaHead)}">${formatDelta(rNia.deltaHead, 1, '')}</span>`
+                  : '—'
+              }
+            </td>
+            <td class="py-3.5 px-4 sm:px-5 whitespace-nowrap bg-teal-50/20">
+              ${
+                rNoa
+                  ? `<span class="font-medium text-slate-800">${rNoa.head.toFixed(1)} cm</span>
+                     <span class="ml-1 text-[11px] font-semibold px-1.5 py-0.5 rounded ${getDeltaBadgeClass(rNoa.deltaHead)}">${formatDelta(rNoa.deltaHead, 1, '')}</span>`
+                  : '—'
+              }
+            </td>
+          `;
+
+          tr.addEventListener('click', () => toggleHighlightIndex(i));
+          tbody.appendChild(tr);
+        }
+        return;
+      }
+
+      // Single Baby Detailed Table
+      const isNia = appState.profile === 'nia';
+      const list = isNia ? nia : noa;
+      const babyName = THEME[appState.profile].name;
+      const last = list[list.length - 1];
+
+      titleEl.textContent = `${babyName} — Complete Checkup Log`;
+      subtitleEl.textContent = `All ${list.length} recorded visits with visit-to-visit weight, length, and head circumference deltas`;
+      badgeEl.textContent = `${list.length} Checkups · Day 0 → Day ${last.days}`;
+
+      thead.innerHTML = `
+        <tr>
+          <th class="py-3.5 px-4 sm:px-6">Date</th>
+          <th class="py-3.5 px-3">Age (Days)</th>
+          <th class="py-3.5 px-3">Weight (kg)</th>
+          <th class="py-3.5 px-3">Δ Weight</th>
+          <th class="py-3.5 px-3">Length (cm)</th>
+          <th class="py-3.5 px-3">Δ Length</th>
+          <th class="py-3.5 px-3">Head Circ. (cm)</th>
+          <th class="py-3.5 px-4 sm:px-6">Δ Head</th>
+        </tr>
+      `;
+
+      tbody.innerHTML = '';
+      list.forEach((row, idx) => {
+        const isHighlighted = appState.highlightedIndex === idx;
+        const rowHighlightBg = isNia ? 'bg-rose-50/60' : 'bg-teal-50/60';
+        const tr = document.createElement('tr');
+        tr.className = `cursor-pointer transition ${
+          isHighlighted ? rowHighlightBg : 'hover:bg-slate-50/90'
+        }`;
+
+        tr.innerHTML = `
+          <td class="py-3.5 px-4 sm:px-6 font-semibold text-slate-900 whitespace-nowrap">
+            ${row.date}
+            ${row.isCustom ? '<span class="ml-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">Logged</span>' : ''}
+          </td>
+          <td class="py-3.5 px-3 text-slate-700 whitespace-nowrap">${row.ageLabel} <span class="text-xs text-slate-400">(${row.days}d)</span></td>
+          <td class="py-3.5 px-3 font-semibold text-slate-900 whitespace-nowrap">${row.weight.toFixed(3)}</td>
+          <td class="py-3.5 px-3 whitespace-nowrap">
+            <span class="inline-block text-xs font-semibold px-2 py-0.5 rounded-md ${getDeltaBadgeClass(row.deltaWeight)}">
+              ${formatDelta(row.deltaWeight, 3, 'kg')}
+            </span>
+          </td>
+          <td class="py-3.5 px-3 font-medium text-slate-800 whitespace-nowrap">${row.length.toFixed(1)}</td>
+          <td class="py-3.5 px-3 whitespace-nowrap">
+            <span class="inline-block text-xs font-semibold px-2 py-0.5 rounded-md ${getDeltaBadgeClass(row.deltaLength)}">
+              ${formatDelta(row.deltaLength, 1, 'cm')}
+            </span>
+          </td>
+          <td class="py-3.5 px-3 font-medium text-slate-800 whitespace-nowrap">${row.head.toFixed(1)}</td>
+          <td class="py-3.5 px-4 sm:px-6 whitespace-nowrap">
+            <span class="inline-block text-xs font-semibold px-2 py-0.5 rounded-md ${getDeltaBadgeClass(row.deltaHead)}">
+              ${formatDelta(row.deltaHead, 1, 'cm')}
+            </span>
+          </td>
+        `;
+
+        tr.addEventListener('click', () => toggleHighlightIndex(idx));
+        tbody.appendChild(tr);
+      });
+    }
+
+    /**
+     * Toggle active highlight index across chart, delta cards, and table rows.
+     */
+    function toggleHighlightIndex(idx) {
+      appState.highlightedIndex = appState.highlightedIndex === idx ? null : idx;
+      renderCharts();
+      renderIntervalDeltaStrip();
+      renderHistoryTable();
+    }
+
+    /**
+     * Sync active styling on profile pills, metric tabs, and axis buttons.
+     */
+    function updateControlStates() {
+      document.querySelectorAll('.profile-pill').forEach((btn) => {
+        const isActive = btn.dataset.profile === appState.profile;
+        btn.setAttribute('aria-selected', String(isActive));
+        btn.className = isActive
+          ? 'profile-pill inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-900 shadow-xs transition'
+          : 'profile-pill inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition';
+      });
+
+      document.querySelectorAll('.metric-tab').forEach((tab) => {
+        const isActive = tab.dataset.metric === appState.metric;
+        tab.setAttribute('aria-selected', String(isActive));
+        tab.className = isActive
+          ? 'metric-tab px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-slate-900 text-white shadow-xs transition'
+          : 'metric-tab px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition';
+      });
+
+      const stepsBtn = document.getElementById('axisStepsBtn');
+      const daysBtn = document.getElementById('axisDaysBtn');
+      if (appState.axisMode === 'steps') {
+        stepsBtn.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-900 shadow-xs transition';
+        daysBtn.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition';
+      } else {
+        daysBtn.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-900 shadow-xs transition';
+        stepsBtn.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition';
+      }
+    }
+
+    /**
+     * Full dashboard re-render.
+     */
+    function renderAll() {
+      updateControlStates();
+      renderKPICards();
+      renderCharts();
+      renderIntervalDeltaStrip();
+      renderHistoryTable();
+    }
+
+    /**
+     * Trigger browser file download for CSV or JSON exports.
+     */
+    function triggerDownload(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    /**
+     * Export all Nia & Noa records as CSV.
+     */
+    function exportCSV() {
+      const rows = [['Baby', 'Date', 'Age_Label', 'Age_Days', 'Weight_kg', 'Length_cm', 'Head_Circ_cm']];
+      ['nia', 'noa'].forEach((babyKey) => {
+        const label = babyKey === 'nia' ? 'Baby Nia' : 'Baby Noa';
+        sortByDays(appState.records[babyKey]).forEach((r) => {
+          rows.push([
+            label,
+            r.date,
+            r.ageLabel,
+            r.days,
+            r.weight.toFixed(3),
+            r.length.toFixed(1),
+            r.head.toFixed(1)
+          ]);
+        });
+      });
+
+      const csvText = rows.map((r) => r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\n');
+      triggerDownload('nia-noa-growth-records.csv', csvText, 'text/csv;charset=utf-8;');
+      showToast('Exported nia-noa-growth-records.csv');
+    }
+
+    /**
+     * Export all Nia & Noa records as JSON.
+     */
+    function exportJSON() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        profiles: {
+          nia: enrichSeries(appState.records.nia),
+          noa: enrichSeries(appState.records.noa)
+        }
+      };
+      triggerDownload('nia-noa-growth-records.json', JSON.stringify(payload, null, 2), 'application/json');
+      showToast('Exported nia-noa-growth-records.json');
+    }
+
+    /**
+     * Wire up all interactive event listeners on DOMContentLoaded.
+     */
+    document.addEventListener('DOMContentLoaded', () => {
+      // Profile switcher pills
+      document.querySelectorAll('.profile-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          appState.profile = btn.dataset.profile;
+          appState.highlightedIndex = null;
+          renderAll();
+        });
+      });
+
+      // Metric tabs
+      document.querySelectorAll('.metric-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          appState.metric = tab.dataset.metric;
+          updateControlStates();
+          renderCharts();
+          renderIntervalDeltaStrip();
+        });
+      });
+
+      // X-axis scale toggles
+      document.getElementById('axisStepsBtn').addEventListener('click', () => {
+        if (appState.axisMode !== 'steps') {
+          appState.axisMode = 'steps';
+          updateControlStates();
+          renderCharts();
+        }
+      });
+
+      document.getElementById('axisDaysBtn').addEventListener('click', () => {
+        if (appState.axisMode !== 'days') {
+          appState.axisMode = 'days';
+          updateControlStates();
+          renderCharts();
+        }
+      });
+
+      // Export buttons
+      document.getElementById('exportCsvBtn').addEventListener('click', exportCSV);
+      document.getElementById('exportJsonBtn').addEventListener('click', exportJSON);
+
+      // Log Checkup Modal controls
+      const logModal = document.getElementById('logCheckupModal');
+      const openLogBtn = document.getElementById('openLogModalBtn');
+      const closeLogBtn = document.getElementById('closeLogModalBtn');
+      const cancelLogBtn = document.getElementById('cancelLogModalBtn');
+      const logForm = document.getElementById('logCheckupForm');
+
+      function openLogModal() {
+        if (appState.profile === 'nia' || appState.profile === 'noa') {
+          const radio = logForm.querySelector(`input[name="babyTarget"][value="${appState.profile}"]`);
+          if (radio) radio.checked = true;
+        }
+        logModal.classList.remove('hidden');
+        logModal.classList.add('flex');
+      }
+
+      function closeLogModal() {
+        logModal.classList.add('hidden');
+        logModal.classList.remove('flex');
+      }
+
+      openLogBtn.addEventListener('click', openLogModal);
+      closeLogBtn.addEventListener('click', closeLogModal);
+      cancelLogBtn.addEventListener('click', closeLogModal);
+      logModal.addEventListener('click', (e) => {
+        if (e.target === logModal) closeLogModal();
+      });
+
+      logForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const target = logForm.querySelector('input[name="babyTarget"]:checked').value;
+        const date = document.getElementById('inputDate').value.trim();
+        const ageLabel = document.getElementById('inputAgeLabel').value.trim();
+        const days = parseInt(document.getElementById('inputDays').value, 10);
+        const weight = parseFloat(document.getElementById('inputWeight').value);
+        const length = parseFloat(document.getElementById('inputLength').value);
+        const head = parseFloat(document.getElementById('inputHead').value);
+
+        if (!date || !ageLabel || Number.isNaN(days) || Number.isNaN(weight) || Number.isNaN(length) || Number.isNaN(head)) {
+          showToast('Please enter valid numeric values for all fields.', 'warn');
+          return;
+        }
+
+        appState.records[target].push({
+          date,
+          ageLabel,
+          days,
+          weight: Number(weight.toFixed(3)),
+          length: Number(length.toFixed(1)),
+          head: Number(head.toFixed(1)),
+          isCustom: true
+        });
+        appState.records[target] = sortByDays(appState.records[target]);
+        saveRecords();
+
+        logForm.reset();
+        closeLogModal();
+        renderAll();
+        showToast(`Saved new checkup for ${THEME[target].name} (${ageLabel})`);
+      });
+
+      // Reset Confirmation Modal controls
+      const resetModal = document.getElementById('resetConfirmModal');
+      document.getElementById('resetDataBtn').addEventListener('click', () => {
+        resetModal.classList.remove('hidden');
+        resetModal.classList.add('flex');
+      });
+
+      function closeResetModal() {
+        resetModal.classList.add('hidden');
+        resetModal.classList.remove('flex');
+      }
+
+      document.getElementById('cancelResetBtn').addEventListener('click', closeResetModal);
+      resetModal.addEventListener('click', (e) => {
+        if (e.target === resetModal) closeResetModal();
+      });
+
+      document.getElementById('confirmResetBtn').addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEY);
+        appState.records = JSON.parse(JSON.stringify(DEFAULT_RECORDS));
+        appState.highlightedIndex = null;
+        closeResetModal();
+        renderAll();
+        showToast('Restored original card data for Baby Nia & Baby Noa');
+      });
+
+      // Initial render
+      renderAll();
+    });
+  </script>
+</body>
+</html>
